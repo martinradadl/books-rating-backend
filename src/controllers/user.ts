@@ -75,3 +75,24 @@ export const getByEmail = async (req: Request, res: Response) => {
     }
   }
 };
+
+export const getAnonymousUser = async (_: Request, res: Response) => {
+  try {
+    const anonymousUserEmail = process.env.ANONYMOUS_USER_EMAIL;
+    const user = await userModel.User.findOne({ email: anonymousUserEmail });
+
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+      return;
+    }
+
+    res.status(200).json({
+      ...user.toObject(),
+      profilePic: DEFAULT_PROFILE_PIC,
+    });
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      res.status(500).json({ message: err.message });
+    }
+  }
+};
