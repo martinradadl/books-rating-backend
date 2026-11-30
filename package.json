@@ -13,9 +13,9 @@
     "test:dev": "vitest --run --printConsoleTrace --coverage",
     "build": "tsc",
     "lint": "oxlint --max-warnings 0",
-    "db-helpers": "ts-node src/data/index.ts",
+    "db-helpers": "node --env-file=.env -r ts-node/register src/data/index.ts",
     "add-lists": "ts-node src/data/add-lists.ts",
-    "add-ratings": "ts-node src/data/add-ratings.ts",
+    "add-ratings": "node --env-file=.env -r ts-node/register src/data/add-ratings.ts",
     "add-users": "ts-node src/data/add-users.ts",
     "prepare": "husky"
   },
