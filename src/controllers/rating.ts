@@ -4,7 +4,26 @@ import { parseToObjectId } from "../helpers/utils";
 
 export const add = async (req: Request, res: Response) => {
   try {
-    const newRating = await ratingModel.Rating.create(req.body);
+    const anonymousUserEmail = process.env.ANONYMOUS_USER_EMAIL;
+    const userEmail = req.body.userEmail;
+    const bookId = req.body.rating.book;
+    const userId = req.body.rating.user;
+
+    if (userEmail !== anonymousUserEmail) {
+      const existingRating = await ratingModel.Rating.findOne({
+        book: bookId,
+        user: userId,
+      });
+
+      if (existingRating) {
+        return res.status(409).json({
+          message: "You have already rated this book.",
+        });
+      }
+    }
+
+    const newRating = await ratingModel.Rating.create(req.body.rating);
+
     res.status(200).json(newRating);
   } catch (err: unknown) {
     if (err instanceof Error) {
