@@ -12,6 +12,7 @@ import characters from "./routes/character";
 import bookLists from "./routes/book-list";
 import ratings from "./routes/rating";
 import users from "./routes/user";
+import reviews from "./routes/review";
 
 const jsonParser = bodyParser.json();
 
@@ -46,6 +47,7 @@ app.use("/characters", characters);
 app.use("/book-lists", bookLists);
 app.use("/ratings", ratings);
 app.use("/users", users);
+app.use("/reviews", reviews);
 
 // Start the server and listen on the specified port
 httpServer.listen(port, () => {
