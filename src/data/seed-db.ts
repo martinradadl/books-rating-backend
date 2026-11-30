@@ -160,9 +160,6 @@ const getGenresIds = async (genresNames: string[]) => {
 };
 
 export const addBookLists = async () => {
-  console.info("Initializing connection with Mongo");
-  await initMongo().catch(console.dir);
-
   const parsedBookLists = await Promise.all(
     bookLists.map(async (bookList) => {
       const editionsIds = await getSortedEditionIds(bookList.bookCodes);
@@ -185,9 +182,6 @@ export const addBookLists = async () => {
 };
 
 export const addRatings = async () => {
-  console.info("Initializing connection with Mongo");
-  await initMongo().catch(console.dir);
-
   const bookCodes = ratings.map((rating) => ({
     [rating.ASIN ? "ASIN" : "ISBN"]: rating.ASIN || rating.ISBN,
   }));
@@ -208,10 +202,21 @@ export const addRatings = async () => {
     {},
   );
 
+  const anonymousUserEmail = process.env.ANONYMOUS_USER_EMAIL;
+  const anonymousUser = await userModel.User.findOne({
+    email: anonymousUserEmail,
+  });
+
+  if (!anonymousUser) {
+    console.error("Anonymous user not found. No ratings were added.");
+    return [];
+  }
+
   const newRatings = ratings.map((rating) => {
     return {
       book: booksIds[rating.ISBN || rating.ASIN || ""],
       score: rating.score,
+      user: anonymousUser._id,
     };
   });
 
