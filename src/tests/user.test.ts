@@ -5,7 +5,12 @@ import {
   mockedCatchError,
 } from "./utils";
 import { User } from "../models/user";
-import { add, getByEmail, getById } from "../controllers/user";
+import {
+  add,
+  getAnonymousUser,
+  getByEmail,
+  getById,
+} from "../controllers/user";
 import { fakeUser, fakeUserWithDefaultProfilePic } from "./fake-data/user";
 
 vi.mock("../models/user.ts");
@@ -116,6 +121,37 @@ describe("User Controller", () => {
       } as any);
 
       await getByEmail(req, res);
+
+      expect(res.statusCode).toBe(200);
+      expect(res._getJSONData()).toEqual(fakeUserWithDefaultProfilePic);
+    });
+  });
+
+  describe("Get Anonymous User", async () => {
+    afterEach(() => {
+      vi.resetAllMocks();
+    });
+
+    it("should return 500 when error is thrown getting anonymous user", async () => {
+      const { req, res } = initializeReqResMocks();
+      vi.mocked(User.findOne, true).mockImplementation(() => {
+        throw mockedCatchError;
+      });
+
+      await getAnonymousUser(req, res);
+
+      expect(res.statusCode).toBe(500);
+      expect(res._getJSONData()).toEqual({ message: mockedCatchError.message });
+    });
+
+    it("should return 200 and the anonymous user", async () => {
+      const { req, res } = initializeReqResMocks();
+      vi.mocked(User.findOne, true).mockResolvedValue({
+        ...fakeUser,
+        toObject: () => fakeUser,
+      } as any);
+
+      await getAnonymousUser(req, res);
 
       expect(res.statusCode).toBe(200);
       expect(res._getJSONData()).toEqual(fakeUserWithDefaultProfilePic);

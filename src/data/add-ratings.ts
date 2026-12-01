@@ -1,9 +1,14 @@
+import { initMongo } from "../mongo-setup";
 import { addRatings } from "./seed-db";
 
-try {
-  addRatings().then(() => {
-    process.exit(0);
-  });
-} catch {
-  process.exit(1);
-}
+(async () => {
+  try {
+    console.info("Initializing connection with Mongo");
+    await initMongo();
+    addRatings().then(() => {
+      process.exit(0);
+    });
+  } catch {
+    process.exit(1);
+  }
+})();
